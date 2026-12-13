@@ -9,6 +9,7 @@ export function genericRect(x, y, width, height, fillColor, outlineColor, lineWi
     this.lineWidth = lineWidth;
 
     this.draw = function (ctx) {
+        ctx.save();
         ctx.fillStyle = this.fillColor;
         ctx.shadowBlur = 20;
         ctx.shadowColor = "#11ff11";
