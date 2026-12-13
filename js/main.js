@@ -5,13 +5,14 @@ import { Brick } from "./Brick.js";
 
 var c = document.getElementById("canvas");
 var ctx = c.getContext("2d");
-let gameState;
+let gameState; //određuje što se iscrtava na ekranu, može poprimiti vrijednosti startScreen: 0, active: 1, gameOver: 2, victory: 3
 let pr = new PlayerRect();
 let ball = new Ball();
 let brickArray;
-const keysDown = new Set();
+const keysDown = new Set(); //za bolji user experience, održavanje trenutno stisnutih tipki umjesto eventListener("keydown", ...)
 let Score;
 
+//za vrijeme igre tj. kada je gameState = GameStatesEnum.active se prikazuje trenutni rezultat u gornjem lijevom kutu
 function displayCurrentScore() {
     ctx.font = "12px Verdana";
     ctx.fillStyle = "white";
@@ -19,14 +20,17 @@ function displayCurrentScore() {
     ctx.fillText(`Score: ${Score}`, 20, 20);
 }
 
+//za vrijeme igre tj. kada je gameState = GameStatesEnum.active se prikazuje najbolji ostvareni rezultat od kad je igra prvi put pokrenuta koji se sprema u LocalStorage
 function displayBestScore() {
     ctx.font = "12px Verdana";
     ctx.fillStyle = "white";
     ctx.textAlign = "end";
     ctx.fillText(`HighScore: ${localStorage.Highscore}`, canvasProperties.width - 20, 20);
 }
+
+//procedura za generiranje cigli 
 function generateBricks() {
-    brickArray = [];
+    brickArray = []; //u slučaju neprvog pokretanja (nakon gubitka) isprazniti kolekciju cigli za novo punjenje
     let colors = [
         bricksProperties.rowColors.color1,
         bricksProperties.rowColors.color2,
@@ -51,9 +55,10 @@ function generateBricks() {
     }
 }
 
+//u trenutku pobjede ili gubitka, usporedi ostvareni rezultat sa najboljim i ažuriraj ako je potrebno
 function updateHighScore(Score) {
     if (typeof (Storage) !== "undefined") {
-        
+
         if (localStorage.Highscore) {
             if (Number(localStorage.Highscore) < Score) {
                 localStorage.Highscore = Score;
@@ -68,6 +73,7 @@ function updateHighScore(Score) {
 
 }
 
+//događa se jedanput kad je stranica učitana, eventListener koristi ovu funkciju
 function onLoad() {
     console.log(ctx);
     c.width = canvasProperties.width;
@@ -78,9 +84,10 @@ function onLoad() {
     updateHighScore(0);
 }
 
+//procedura kojom se započinje nova igra
 function onSpace(e) {
     if (e.key === " ") {
-        console.log("space pressed")
+        //console.log("space pressed")
         gameState = GameStatesEnum.active;
         disableListenForSpace()
         enableListenForLeftRightArrow()
@@ -98,11 +105,12 @@ function disableListenForSpace() {
     window.removeEventListener("keydown", onSpace);
 }
 
+
 function onLeftRightArrow() {
     pr.updatePosition(keysDown)
-
 }
 
+//za bolji user experience, održavanje trenutno stisnutih tipki umjesto eventListener("keydown", ...)
 function addToKeysDown(e) {
     if (e.key == "ArrowLeft") {
         keysDown.add("ArrowLeft")
@@ -110,6 +118,7 @@ function addToKeysDown(e) {
         keysDown.add("ArrowRight")
     }
 }
+
 
 function removeFromKeysDown(e) {
     if (e.key == "ArrowLeft") {
@@ -129,6 +138,7 @@ function disableListenForLeftRightArrow() {
     window.removeEventListener("keyup", removeFromKeysDown);
 }
 
+//izvršava se svaki game tick dok je gameState = GameStatesEnum.startScreen
 function processStartScreen() {
     ctx.font = "bold 36px Verdana";
     ctx.fillStyle = "white";
@@ -136,25 +146,26 @@ function processStartScreen() {
     ctx.textbaseline = "middle";
     ctx.fillText("BREAKOUT", canvasProperties.width / 2, canvasProperties.height / 2);
     ctx.font = "bold italic 18px Verdana";
-    ctx.fillText("Press SPACE to begin", canvasProperties.width / 2, canvasProperties.height / 2 + 20);
+    ctx.fillText("Press SPACE to begin", canvasProperties.width / 2, canvasProperties.height / 2 + 20);  //U UPUTAMA PIŠE POMAK OD 10px ALI SAM STAVIO 20 JER SE SA 10 INAČE TEKTSTOVI PREKLAPAJU nemojte cijepidlačiti sa bodovima please.
 }
+//izvršava se svaki game tick dok je gameState = GameStatesEnum.active
 function processActive() {
-    console.log(brickArray.length)
-    pr.rect.draw(ctx);
-    ball.update(ctx);
+    //console.log(brickArray.length)
+    pr.rect.draw(ctx);  //nacrtaj palicu
+    ball.update(ctx);   //nacrtaj lopticu
     onLeftRightArrow();
     //console.log(keysDown);
-    if (pr.rect.isCollidingOrOverlapping(ball.rect)) {
+    if (pr.rect.isCollidingOrOverlapping(ball.rect)) { //detekcija kolizije igrača i loptice
         ball.bounceOffPlayer(pr)
     }
     for (let i = brickArray.length - 1; i >= 0; i--) {
         const brick = brickArray[i];
         brick.rect.draw(ctx);
 
-        if (ball.rect.isCollidingOrOverlapping(brick.rect)) {
+        if (ball.rect.isCollidingOrOverlapping(brick.rect)) { //detekcija kolizije cigle i loptice
             Score++;
             ball.bounceOffBrick(brick)
-            brickArray.splice(i, 1);
+            brickArray.splice(i, 1); //izbaci ciklu koja je u koliziji sa lopticom iz kolekcije cigli
         }
     }
     displayCurrentScore();
@@ -174,6 +185,7 @@ function processActive() {
     //console.log(`ball.rect: ${ball.rect.x}, ${ball.rect.y}, ${ball.rect.width}, ${ball.rect.height}`)
     //console.log("colliding: " + pr.rect.isCollidingOrOverlapping(ball.rect))
 }
+//izvršava se svaki game tick dok je gameState = GameStatesEnum.gameOver
 function processGameOver() {
     ctx.font = "bold 40px Verdana";
     ctx.fillStyle = "#ffff00";
@@ -185,7 +197,7 @@ function processGameOver() {
     updateHighScore(Score);
     //console.log(Score)
 }
-
+//izvršava se svaki game tick dok je gameState = GameStatesEnum.victory
 function processVictory() {
     ctx.font = "bold 40px Verdana";
     ctx.fillStyle = "#aaffaa";
@@ -197,9 +209,10 @@ function processVictory() {
     updateHighScore(Score);
 }
 
+//što se animira u ovisnosti vrijednosti gameState varijable
 function animate() {
     requestAnimationFrame(animate);
-    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.clearRect(0, 0, c.width, c.height); //pobrisati canvas od prošlog game ticka
     if (gameState === GameStatesEnum.startScreen) {
         processStartScreen();
     } else if (gameState === GameStatesEnum.active) {

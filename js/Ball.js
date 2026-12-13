@@ -1,5 +1,7 @@
 import { genericRect } from "./genericRect.js";
 import { canvasProperties, ballProperties } from "./properties.js";
+
+// "nasljeđuje" genericRect, dodatna logika za kretanje, odbijanje od zidove i palicu i detekciju jel loptica otišla izvan ekrana prema dolje
 export function Ball() {
     this.rect = new genericRect(
         ballProperties.x,
@@ -33,12 +35,12 @@ export function Ball() {
         console.log("xdir: " + this.xdirection + ", ydir: " + this.ydirection)
     }
 
-    this.normaliseSpeed = function(){
+    /* this.normaliseSpeed = function(){
         tempx = this.rect.x
         tempy = this.rect.y
         this.rect.x = tempx / Math.sqrt(tempx**2 + tempy**2)
         this.rect.y = tempy / Math.sqrt(tempx**2 + tempy**2)
-    }
+    } */
 
     this.bounceOffPlayer = function (player) {
         if (Math.abs(this.rect.y + this.rect.height * 1 / 2 - (player.rect.y - player.rect.height * 1 / 2)) <= this.speed) {
@@ -72,6 +74,7 @@ export function Ball() {
 
         }
 
+        //detekcija jeli loptica "udarila od rub" cigle uz grace window od ball.speed
         if (
             (Math.abs((this.rect.y - this.rect.height * 1 / 2) - (brick.rect.y + brick.rect.height * 1 / 2)) <= this.speed &&
             Math.abs(this.rect.x + this.rect.width * 1 / 2 - (brick.rect.x - brick.rect.width * 1 / 2)) <= this.speed) ||
@@ -82,10 +85,11 @@ export function Ball() {
             (Math.abs((brick.rect.y - brick.rect.height * 1 / 2) - (this.rect.y + this.rect.height * 1 / 2)) <= this.speed &&
             Math.abs(brick.rect.x + brick.rect.width * 1 / 2 - (this.rect.x - this.rect.width * 1 / 2)) <= this.speed)
     ) {
-        this.speed = this.speed * 1.01;
+        this.speed = this.speed * 1.01; //ako je loptica udarila od rub cigle malo ubrzaj
     }
     }
 
+    //loptica je otišla prenisko
     this.offSide = function () {
         if (this.rect.y - this.rect.height * 1 / 2 > canvasProperties.height) {
             return true;

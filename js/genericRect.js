@@ -1,3 +1,4 @@
+//logika za koliziju, iscrtavanje... koriste ga osali objekti u igri
 export function genericRect(x, y, width, height, fillColor, outlineColor, lineWidth) {
     this.x = x;
     this.y = y;
@@ -11,6 +12,7 @@ export function genericRect(x, y, width, height, fillColor, outlineColor, lineWi
         ctx.fillStyle = this.fillColor;
         ctx.shadowBlur = 20;
         ctx.shadowColor = "#11ff11";
+        //VAŽNA NAPOMENA: u većini koda postoje čudni pomaci od 1/2 jer sam tu odlučio crtat objekte tako da je (x,y) sredina tog objekta a ne gornji lijevi rub - nije mi se dalo kasnije mijenjat
         ctx.fillRect(this.x - this.width / 2, this.y - this.height / 2, this.width, this.height);
 
         ctx.strokeStyle = this.outlineColor;

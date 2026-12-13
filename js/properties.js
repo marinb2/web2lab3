@@ -1,3 +1,5 @@
+//simboličke konstante
+
 export const canvasProperties = {
     width: 800,
     height: 500,
