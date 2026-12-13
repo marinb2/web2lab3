@@ -1,0 +1,10 @@
+body {
+  display: grid;
+  place-items: center;
+  background-color: #554433;  
+}
+
+#canvas{
+    border: 5px solid white;
+    background-color: #000000;    
+}
