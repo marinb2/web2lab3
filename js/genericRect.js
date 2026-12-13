@@ -18,6 +18,7 @@ export function genericRect(x, y, width, height, fillColor, outlineColor, lineWi
         ctx.strokeStyle = this.outlineColor;
         ctx.lineWidth = this.lineWidth;
         ctx.strokeRect(this.x - this.width / 2, this.y - this.height / 2, this.width, this.height);
+        ctx.restore();
     }
 
     this.debugPrint = function () {
